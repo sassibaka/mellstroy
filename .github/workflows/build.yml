@@ -17,15 +17,20 @@ jobs:
           channel: stable
       - name: Build
         run: |
+          set -x
+          ls -la
           mkdir app && cd app
           flutter create --platforms=android --org com.karp --project-name karptunnels .
-          unzip -o ../karptunnels.zip
+          unzip -o "$(ls ../*.zip | head -1)"
           M=android/app/src/main/AndroidManifest.xml
-          G=android/app/build.gradle.kts
           sed -i 's/android:label="[^"]*"/android:label="KarpTunnels"/' $M
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' $M
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/' $G
-          sed -i '0,/^android {/s//android {\n    packaging { jniLibs { useLegacyPackaging = true } }/' $G
+          for G in android/app/build.gradle.kts android/app/build.gradle; do
+            if [ -f "$G" ]; then
+              sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' "$G"
+              sed -i '0,/^android {/s//android {\n    packaging { jniLibs { useLegacyPackaging = true } }/' "$G"
+            fi
+          done
           flutter pub get
           flutter build apk --release --split-per-abi --no-shrink
       - uses: actions/upload-artifact@v4
