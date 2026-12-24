@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Граффити Дроп</title>
+<meta name="claude:search" content="Шуточная игра с кейсами на тему граффити на виртуальные монеты. Можно открывать кейсы, собирать баллончики и маркеры, продавать их и делать апгрейд.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#17161c;--ink:#f4f1ff;--mute:#9b96ad;--pink:#ff2e88;--lime:#c8ff2e;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px Rubik,sans-serif}
+main{max-width:480px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font:30px 'Rubik Wet Paint',cursive;color:var(--pink);margin:0}
+#money{font-weight:700;color:var(--lime);font-size:20px}
+nav,.row{display:flex;gap:8px;margin:12px 0}
+button{font:700 14px Rubik,sans-serif;border:0;border-radius:10px;padding:12px;background:var(--card);color:var(--ink);flex:1}
+button.on,button.go{background:var(--pink);color:#000}
+button:disabled{opacity:.4}
+.win{overflow:hidden;position:relative;background:var(--card);border-radius:14px;padding:10px 0}
+.win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--lime)}
+#strip{display:flex;width:max-content}
+.it{width:96px;margin:0 3px;text-align:center;font-size:12px;padding:8px 2px;border-bottom:5px solid var(--c);background:#0c0b10;border-radius:8px}
+.can{width:30px;height:50px;margin:8px auto;background:var(--c);border-radius:7px 7px 4px 4px;position:relative}
+.can::before{content:"";position:absolute;width:12px;height:8px;top:-7px;left:9px;background:#ddd;border-radius:3px}
+.mk{width:16px;border-radius:3px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid .it{width:auto;margin:0;color:var(--ink)}
+.it.on{outline:2px solid var(--lime)}
+#msg{min-height:44px;text-align:center;font-weight:700;margin:10px 0}
+#wheel{width:200px;height:200px;border-radius:50%;margin:10px auto;position:relative;background:var(--card)}
+#arrow{position:absolute;inset:0;transition:transform 3.5s cubic-bezier(.1,.7,.1,1)}
+#arrow::after{content:"▼";position:absolute;left:calc(50% - 10px);top:-6px;font-size:22px;color:#fff}
+#pct{position:absolute;inset:40px;border-radius:50%;background:#000;display:grid;place-items:center;font:700 26px Rubik}
+h3{margin:14px 0 8px;font-size:15px}
+.mute{color:var(--mute);font-size:13px}
+</style>
+<style>
+body{min-height:100vh;background:radial-gradient(circle at 0 10%,#ff2e8877,transparent 45%),radial-gradient(circle at 100% 40%,#3d6bff77,transparent 50%),radial-gradient(circle at 20% 90%,#9b5cff66,transparent 45%),#07060c;background-attachment:fixed}
+h1{font:900 21px Unbounded,sans-serif;color:#fff;text-shadow:0 0 18px #ff2e88}
+h3,#msg,#pct{font-family:Unbounded,sans-serif}h3{font-size:13px}#msg{font-size:13px}
+#money,button,.win,.it,#wheel+#umsg{background:linear-gradient(145deg,#ffffff26,#ffffff0a);border:1px solid #ffffff33;box-shadow:inset 0 1px 1px #ffffff66,inset 0 -8px 16px #ffffff0d,0 8px 24px #0006;-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%)}
+#money{font-size:14px;padding:8px 14px;border-radius:30px}
+button{border-radius:18px}button:active{transform:scale(.96)}
+button.on,button.go{background:linear-gradient(160deg,#ff7ab8,#ff2e88aa);color:#fff;border-color:#ffffff77}
+.win{border-radius:24px}
+.it{border-radius:18px;border-bottom:3px solid var(--c);line-height:1.35;-webkit-backdrop-filter:none;backdrop-filter:none}
+.it svg{display:block;width:64px;height:80px;margin:0 auto 4px;filter:drop-shadow(0 6px 8px color-mix(in srgb,var(--c) 55%,transparent))}
+#pct{background:#100d1ae6;font-size:24px}
+#pop{position:fixed;inset:0;z-index:9;background:#05030ae8;display:grid;place-items:center;overflow:hidden;text-align:center}
+.rays{position:absolute;width:150vmax;height:150vmax;left:calc(50% - 75vmax);top:calc(50% - 75vmax);background:repeating-conic-gradient(color-mix(in srgb,var(--c) 35%,transparent) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(#000,transparent 60%);mask:radial-gradient(#000,transparent 60%);animation:turn 18s linear infinite}
+.box{position:relative;animation:in .5s cubic-bezier(.2,1.6,.4,1)}.box svg{width:200px;height:300px;filter:drop-shadow(0 0 28px var(--c))}.box h2{font:900 20px Unbounded,sans-serif;margin:8px}.box button{width:200px}
+#pop i{position:absolute;top:-20px;width:9px;height:14px;border-radius:3px;animation:fall 2.6s ease-in forwards}
+@keyframes turn{to{transform:rotate(1turn)}}@keyframes in{from{transform:scale(.2);opacity:0}}@keyframes fall{to{transform:translateY(105vh) rotate(3turn)}}
+@media(prefers-reduced-motion:reduce){.rays,.box,#pop i{animation:none}#pop i{display:none}}
+.grid .it{content-visibility:auto;contain-intrinsic-size:auto 140px}
+.guide{max-width:420px;padding:20px;text-align:left;line-height:1.5}.guide li{margin-bottom:10px}.guide button{width:100%}
+#money,button,.win,.it,#wheel+#umsg{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 1px #ffffff55}
+.it svg,.box svg{filter:none}
+#strip{will-change:transform}.win{contain:paint}
+body{background-attachment:scroll;background-color:#07060c}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rays{-webkit-mask:none;mask:none;width:520px;height:520px;left:calc(50% - 260px);top:calc(50% - 260px);border-radius:50%;opacity:.6;will-change:transform}
+body{background:#000}
+h1{text-shadow:none}
+#money,button,.win,.it{background:linear-gradient(145deg,#1c1c1f,#09090a);border-color:#ffffff24;box-shadow:inset 0 1px 0 #ffffff1f}
+button.on,button.go{background:#f2f2f2;color:#000;border-color:#fff}
+#odds{grid-template-columns:repeat(2,1fr)}
+#pct{background:#000}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".28" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></linearGradient></defs></svg>
+<main>
+<header><h1>Граффити Дроп</h1><div id="money"></div></header>
+<div class="row" id="freeRow"><button class="go" id="free">Подработать: +100 монет</button></div>
+<div class="row"><button id="help">Обучение</button><button id="mute">Звук: вкл</button></div>
+<nav><button data-t="open" class="on">Кейсы</button><button data-t="up">Апгрейд</button><button data-t="inv">Инвентарь</button></nav>
+
+<section id="open">
+<div class="row" id="cases"></div>
+<div class="win"><div id="strip"></div></div>
+<div id="msg">Выбери кейс и открывай</div>
+<div class="row"><button class="go" id="spin">Открыть</button></div>
+<h3>Что может выпасть</h3><div class="grid" id="odds"></div>
+</section>
+
+<section id="up" hidden>
+<div id="wheel"><div id="pct">0%</div><div id="arrow"></div></div>
+<div id="umsg" style="text-align:center;min-height:22px"></div>
+<div class="row"><button class="go" id="upgo">Апгрейднуть</button></div>
+<h3>Что ставишь</h3><div class="grid" id="mine"></div>
+<h3>Что хочешь получить</h3><div class="grid" id="target"></div>
+</section>
+
+<section id="inv" hidden>
+<div class="row"><button id="sellall">Продать всё</button></div>
+<div class="grid" id="bag"></div>
+<p class="mute">Нажми на предмет, чтобы продать. Монеты игровые, настоящих денег тут нет.</p>
+</section>
+
+</main>
+<script>
+const I=[['No-name баллон',30,'#8a8a96'],['Kobra 400',60,'#6fb7ff'],['Grog маркер',90,'#3d6bff',1],['Montana Black',120,'#9b5cff'],['Krink K-60',180,'#d14bff',1],['Molotow Premium',250,'#ff2e88'],['Montana Gold',500,'#ff5a36'],['Золотой Molotow',2000,'#ffd23f'],['Набор кэпов',45,'#2fd8b5',3],['Скетчбук',150,'#ff9f1c',4]];
+I[2][3]=2;
+I.push(['Abro баллон',30,'#4caf50'],['Flame Blue',60,'#00b7ff'],['Arton 400',90,'#00d68f'],['MTN 94',120,'#ff7b00'],['Loop Colors',180,'#00e5d1'],['Molotow Belton',250,'#c04bff'],['Sakura Solid',45,'#f1f1f1',1],['Molotow 620PP',90,'#4652e8',1],['Krink K-66',150,'#cfd3dc',1],['OTR Soultip',120,'#e8333a',2],['Валик с краской',45,'#7ed957',5],['Респиратор',150,'#7f8db0',6],['Рюкзак райтера',500,'#3fa66a',7],['Хромовый баллон',500,'#cfe3ff'],['Алмазный Molotow',2000,'#6ff6ff']);
+const sh=d=>`<path d="${d}" fill="url(#sh)"/>`;
+const part=(d,f)=>`<path d="${d}" fill="${f}"/>`+sh(d);
+const AC={},art=i=>AC[i]||(AC[i]=paint(i));
+function paint(i){
+ const c=I[i][2],t=I[i][3]||0;let g;
+ if(t==5)g=part('M8 16h44v22H8z',c)+'<path d="M52 27h6v24H32v14" stroke="#dde" stroke-width="4" fill="none"/>'+part('M26 64h12v28H26z','#ff2e88')+`<path d="M16 38v10m12-10v5" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+ else if(t==6)g='<path d="M8 40Q32 8 56 40" stroke="#999" stroke-width="4" fill="none"/>'+part('M16 40q16-16 32 0l-4 30q-12 12-24 0z',c)+[14,50].map(x=>`<circle cx="${x}" cy="60" r="12" fill="#ff2e88"/><circle cx="${x}" cy="60" r="6" fill="#222"/>`).join('');
+ else if(t==7)g=part('M22 6h8v22h-8z','#ddd')+part('M36 10h8v18h-8z','#ff2e88')+part('M12 34q0-14 20-14t20 14v52q-20 8-40 0z',c)+part('M18 58h28v24H18z','#23202c')+'<path d="M19 44h26" stroke="#fff" stroke-width="3"/>';
+ else if(t==1)g=part('M20 30h24v56q0 6-6 6H26q-6 0-6-6z',c)+part('M23 18h18v12H23z','#d9d9e3')+part('M27 6l12 4v8H27z',c)+part('M20 72h24v8H20z','#16141c')+'<path d="M26 44q12-8 12 4t-10 14" stroke="#fff" stroke-width="3" fill="none"/>';
+ else if(t==2)g=part('M18 44q0-10 8-12h12q8 2 8 12v40q0 8-8 8H26q-8 0-8-8z',c)+part('M24 20h16v13H24z','#22202a')+part('M22 14q10-12 20 0v7H22z','#e8e8ef')+`<path d="M24 17v12m16-10v18" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="62" r="10" fill="#fff" opacity=".85"/>`;
+ else if(t==3)g=[[8,50,'#ff2e88'],[34,50,c],[21,20,'#ffd23f']].map(([x,y,f])=>part(`M${x} ${y+12}h22v18q-11 7-22 0z`,'#eee')+part(`M${x+4} ${y+2}h14v11H${x+4}z`,f)+`<circle cx="${x+11}" cy="${y+6}" r="2" fill="#111"/>`).join('');
+ else if(t==4)g=part('M10 12h44v74H10z',c)+part('M10 12h9v74h-9z','#16141c')+'<path d="M25 54l10-22 3 14 12-9-8 26-5-9z" fill="#fff"/><path d="M46 12v74" stroke="#16141c" stroke-width="4"/>';
+ else g=part('M14 30q0-10 18-10t18 10v56q-18 9-36 0z',c)+part('M14 29q18-12 36 0v5q-18-9-36 0z','#e4e4ee')+part('M24 21q0-8 8-8t8 8z','#bfc0cc')+part('M27 6h10v9H27z','#f4f4f8')+'<circle cx="36" cy="9" r="1.6" fill="#111"/>'+part('M14 44q18 8 36 0v30q-18 8-36 0z','#15121e')+`<path d="M19 66c4-18 10-2 13-14s6 8 13-3" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="23" cy="54" r="2.5" fill="#fff"/><path d="M14 44q18 8 36 0M14 74q18 8 36 0" stroke="#fff" stroke-opacity=".7" fill="none"/><path d="M20 34v48" stroke="#fff" stroke-width="2.5" stroke-opacity=".7" stroke-linecap="round"/>`+sh('M14 44q18 8 36 0v30q-18 8-36 0z');
+ const p=I[i][1],star=(x,y)=>`<path d="M${x} ${y-6}l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z" fill="#fff"/>`;
+ return `<svg viewBox="0 0 64 96"><circle cx="32" cy="48" r="32" fill="${c}" opacity=".14"/><circle cx="32" cy="48" r="22" fill="${c}" opacity=".18"/><ellipse cx="32" cy="92" rx="22" ry="3.5" fill="#000" opacity=".55"/>${g}${p>=250?star(9,18)+star(56,34):''}${p>=500?star(54,80)+star(10,66):''}</svg>`;
+}
+const C=[['Подворотня',100,[30,25,18,12,8,5,1.6,.4,10,5]],['Депо',270,[0,4,15,22,22,22,12,3,0,8]],['Вагон метро',600,[0,0,0,10,15,30,30,15,0,5]]];
+let S={m:1000,inv:[]},cs=0,busy=false,from=-1,to=-1,rot=0;
+try{const s=JSON.parse(localStorage.getItem('gdrop'));if(s&&Array.isArray(s.inv))S=s}catch(e){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('gdrop',JSON.stringify(S))}catch(e){}};
+const card=(i,extra='',attr='')=>`<div class="it ${extra}" style="--c:${I[i][2]}" ${attr}>${art(i)}${I[i][0]}<br><b>${I[i][1]}</b></div>`;
+const COL=[['Лайм','#b6ff3b'],['Малина','#ff2e63'],['Лёд','#9fe8ff'],['Уголь','#55555f'],['Мандарин','#ff8c1a'],['Фиалка','#8f5bff'],['Мята','#4dffc3'],['Кирпич','#b5482f'],['Лимон','#ffe83d'],['Океан','#1f7bff'],['Фуксия','#ff3df0'],['Олива','#8a9a2f'],['Снег','#eef2ff'],['Вишня','#c4123f'],['Бирюза','#12c9c9']];
+[['Kobra',60,0],['Grog',90,2],['MTN 94',120,0],['Krink',180,1],['Montana Gold',500,0]].forEach(([n,p,t])=>COL.forEach(([k,h])=>I.push([n+' '+k,p,h,t])));
+C.forEach(c=>{const w=c[2];c[2]=I.map(x=>(w[I.findIndex(y=>y[1]==x[1])]||0)/I.filter(y=>y[1]==x[1]).length)});
+let ac,quiet=false;
+function beep(f,d=.06,type='triangle',at=0,v=.15){
+ if(quiet)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+function ticks(len){for(let t=0,s=.05;t<len;t+=s,s*=1.08)beep(900,.03,'square',t,.07)}
+const winSound=()=>[523,659,784,1047].forEach((f,n)=>beep(f,.25,'triangle',n*.09));
+const failSound=()=>[220,160,110].forEach((f,n)=>beep(f,.22,'sawtooth',n*.14));
+document.addEventListener('click',e=>{if(e.target.closest('button,.it'))beep(440,.07,'sine',0,.2)},true);
+document.getElementById('mute').onclick=e=>{quiet=!quiet;e.target.textContent=quiet?'Звук: выкл':'Звук: вкл'};
+document.getElementById('help').onclick=()=>{
+ const o=document.createElement('div');o.id='pop';
+ o.innerHTML='<div class="guide"><h2>Как играть</h2><ol><li>Во вкладке «Кейсы» выбери кейс и жми «Открыть». Чем дороже кейс, тем круче дроп.</li><li>Предмет попадёт в инвентарь. Нажми на него там, чтобы продать.</li><li>Во вкладке «Апгрейд» выбери свой предмет, потом тот, что хочешь получить. Жми «Апгрейднуть».</li><li>Зелёная часть круга показывает шанс. Если мимо, твой предмет сгорает.</li><li>Кончились монеты? Жми «Подработать». Если есть предметы, их можно продать.</li></ol><button class="go">Понятно</button></div>';
+ o.querySelector('button').onclick=()=>o.remove();document.body.append(o);
+};
+function show(i){winSound();
+ const o=document.createElement('div');o.id='pop';o.style.setProperty('--c',I[i][2]);
+ o.innerHTML=`<div class="rays"></div><div class="box">${art(i)}<h2>${I[i][0]}</h2><p>${I[i][1]} монет</p><button class="go">Забрать</button></div>`+Array.from({length:14},()=>`<i style="left:${Math.random()*100}%;background:hsl(${Math.random()*360} 100% 62%);animation-delay:${Math.random()}s"></i>`).join('');
+ o.querySelector('button').onclick=()=>o.remove();document.body.append(o);
+}
+function roll(w){let r=Math.random()*w.reduce((a,b)=>a+b);return w.findIndex(x=>(r-=x)<0)}
+const chance=()=>from<0||to<0||!S.inv.length?0:Math.min(.9,I[S.inv[from]][1]/I[to][1]*.95);
+const P={};['odds','mine','target','bag'].forEach(id=>Object.defineProperty(P,id,{set(h){const e=document.getElementById(id);if(e.closest('section').hidden||e._h===h)return;e._h=h;e.innerHTML=h}}));
+function draw(){
+ $('money').textContent=S.m+' монет';
+ const c=C[cs],sum=c[2].reduce((a,b)=>a+b);
+ $('cases').innerHTML=C.map((x,n)=>`<button data-c="${n}" class="${n==cs?'on':''}">${x[0]}<br>${x[1]}</button>`).join('');
+ $('spin').disabled=busy||S.m<c[1];
+ P.odds=c[2].map((w,i)=>w?card(i,'','title=""').replace('</b>',`</b><br><span class="mute">${+(w/sum*100).toFixed(2)}%</span>`):'').join('');
+ P.mine=S.inv.map((i,n)=>card(i,n==from?'on':'',`data-f="${n}"`)).join('')||'<span class="mute">Пусто. Сначала открой кейс.</span>';
+ const min=from>=0&&S.inv.length?I[S.inv[from]][1]:0;
+ P.target=I.map((x,i)=>x[1]>min?card(i,i==to?'on':'',`data-g="${i}"`):'').join('');
+ const p=chance();
+ $('pct').textContent=Math.round(p*100)+'%';
+ $('wheel').style.background=`conic-gradient(var(--lime) ${p*360}deg,var(--card) 0)`;
+ $('upgo').disabled=busy||!p;
+ P.bag=S.inv.map((i,n)=>card(i,'',`data-s="${n}"`)).join('');
+ $('sellall').disabled=busy||!S.inv.length;
+ $('freeRow').hidden=S.m>=C[0][1];
+}
+$('spin').onclick=()=>{
+ const c=C[cs];if(busy||S.m<c[1])return;
+ busy=true;S.m-=c[1];
+ const got=roll(c[2]);S.inv.push(got);save();draw();
+ const s=$('strip');
+ s.innerHTML=Array.from({length:40},(_,n)=>card(n==34?got:roll(c[2]))).join('');
+ s.style.transition='none';s.style.transform='translateX(0)';s.offsetWidth;
+ const x=34*102+51-s.parentNode.clientWidth/2+(Math.random()*70-35);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{s.style.transition='transform 3.9s cubic-bezier(.1,.7,.1,1)';s.style.transform=`translate3d(${-x}px,0,0)`}));
+ $('msg').textContent='Крутим…';ticks(3.8);
+ setTimeout(()=>{busy=false;$('msg').textContent=`Выпало: ${I[got][0]} за ${I[got][1]}`;draw();show(got)},4100);
+};
+$('upgo').onclick=()=>{
+ const p=chance();if(busy||!p)return;
+ busy=true;const win=Math.random()<p,goal=to;
+ S.inv.splice(from,1);if(win)S.inv.push(goal);save();
+ const a=win?Math.random()*p*360:p*360+Math.random()*(1-p)*360;
+ rot+=1800+((a-rot%360)+360)%360;
+ $('arrow').style.transform=`rotate(${rot}deg)`;
+ $('upgo').disabled=true;$('umsg').textContent='Крутим…';ticks(3.3);
+ setTimeout(()=>{busy=false;from=to=-1;$('umsg').textContent=win?`Зашло! Твой ${I[goal][0]}`:'Мимо, предмет сгорел';draw();win?show(goal):failSound()},3600);
+};
+document.body.onclick=e=>{
+ const b=e.target.closest('[data-t],[data-c],[data-f],[data-g],[data-s]');
+ if(!b||busy)return;
+ const d=b.dataset;
+ if(d.t){document.querySelectorAll('section').forEach(x=>x.hidden=x.id!=d.t);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b))}
+ if(d.c){cs=+d.c;$('strip').innerHTML=''}
+ if(d.f){from=+d.f;to=-1}
+ if(d.g&&from>=0)to=+d.g;
+ if(d.s){S.m+=I[S.inv.splice(+d.s,1)[0]][1];from=to=-1;save()}
+ draw();
+};
+$('sellall').onclick=()=>{if(busy)return;S.m+=S.inv.reduce((a,i)=>a+I[i][1],0);S.inv=[];from=to=-1;save();draw()};
+$('free').onclick=()=>{beep(988,.2);S.m+=100;save();draw()};
+draw();
+</script>
+</body>
+</html>
